@@ -6,6 +6,12 @@ var logger = require("morgan");
 
 var indexRouter = require("./routes/index");
 var usersRouter = require("./routes/users");
+var publicationRouter = require("./routes/publication");
+
+var swaggerJsDocs = require("swagger-jsdoc");
+var swaggerUI = require("swagger-ui-express");
+const { version } = require("os");
+const { url } = require("inspector");
 
 var app = express();
 
@@ -21,6 +27,27 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/publication", publicationRouter);
+
+const option = {
+  definition: {
+    openapi: "3.0.3",
+    info: {
+      title: "Campus conect Api Doc",
+      version: "1.0",
+    },
+    servers: [
+      {
+        url: "http://localhost:3002/api",
+      },
+    ],
+  },
+  apis: ["./routes/*.js"],
+};
+
+const specs = swaggerJsDocs(option);
+
+app.use("/api-docs", swaggerUI.serve, swaggerUI.setup(specs));
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
